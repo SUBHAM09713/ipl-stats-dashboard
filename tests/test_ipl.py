@@ -36,6 +36,7 @@ def fake_zip():
         z.writestr("1.csv", HEAD + "".join(rows))
         z.writestr("1_info.csv", info)
         z.writestr("README.txt", "x")
+        z.writestr("all_matches.csv", HEAD + "".join(rows))      # combined file: must not be counted twice
     return buf.getvalue()
 
 
@@ -46,6 +47,7 @@ def test_parse_info():
 
 def test_build_and_stats():
     b, m = build(fake_zip())
+    assert len(b) == 8                                   # each ball once, despite all_matches.csv
     assert len(m) == 1 and m.loc[0, "season"] == 2008 and m.loc[0, "win_by_runs"] == 11
     assert set(b["phase"]) == {"powerplay", "death"}
     bat = batting(b)

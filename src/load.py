@@ -7,6 +7,7 @@ Usage:  python -m src.load      -> data/processed/balls.parquet, matches.parquet
 
 import csv
 import io
+import re
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -16,6 +17,7 @@ import pandas as pd
 URL = "https://cricsheet.org/downloads/ipl_male_csv2.zip"
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED = ROOT / "data" / "processed"
+MATCH_FILE = re.compile(r"^(\d+)(_info)?\.csv$")
 
 
 def parse_info(text: str) -> dict:
@@ -62,10 +64,14 @@ def build(zip_bytes: bytes | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     balls, matches = [], []
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
         for name in z.namelist():
-            if name.endswith("_info.csv"):
-                mid = Path(name).name.removesuffix("_info.csv")
-                matches.append(match_row(mid, parse_info(z.read(name).decode("utf-8"))))
-            elif name.endswith(".csv"):
+            # only per-match files "<id>.csv" / "<id>_info.csv"; the zip also has all_matches.csv,
+            # which repeats every ball and would double-count everything
+            hit = MATCH_FILE.match(Path(name).name)
+            if not hit:
+                continue
+            if hit.group(2):
+                matches.append(match_row(hit.group(1), parse_info(z.read(name).decode("utf-8"))))
+            else:
                 balls.append(pd.read_csv(io.BytesIO(z.read(name)), dtype=str, keep_default_na=False))
     b = tidy_balls(pd.concat(balls, ignore_index=True).replace("", pd.NA))
     m = pd.DataFrame(matches).sort_values("date").reset_index(drop=True)
