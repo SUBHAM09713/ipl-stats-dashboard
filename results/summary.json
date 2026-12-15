@@ -1,0 +1,16 @@
+{
+  "matches": 1243,
+  "balls": 295732,
+  "seasons": [
+    2008,
+    2026
+  ],
+  "last_match_date": "2026-05-31",
+  "toss_and_chasing_overall": {
+    "matches_with_result": 1218,
+    "toss_winner_won_pct": 51.6,
+    "chasing_team_won_pct": 54.7
+  },
+  "run_rate_first_season": 8.31,
+  "run_rate_last_season": 9.88
+}
