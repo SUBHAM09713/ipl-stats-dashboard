@@ -1,0 +1,6 @@
+pandas>=2.0
+pyarrow
+numpy
+matplotlib>=3.7
+streamlit>=1.40
+pytest
