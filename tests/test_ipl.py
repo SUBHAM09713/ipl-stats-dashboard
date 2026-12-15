@@ -62,3 +62,11 @@ def test_build_and_stats():
     t, overall = toss_and_chasing(m)
     assert overall["toss_winner_won_pct"] == 0.0 and overall["chasing_team_won_pct"] == 0.0
     assert t.loc[2008, "chose_to_field_pct"] == 100.0
+
+
+def test_venue_aliases_are_merged():
+    from src.stats import venues
+    m = pd.DataFrame({"match_id": ["1", "2"], "venue": ["Feroz Shah Kotla", "Arun Jaitley Stadium, Delhi"]})
+    b = pd.DataFrame({"match_id": ["1", "2"], "innings": ["1", "1"], "total_runs": [150, 170]})
+    v = venues(b, m, min_matches=1)
+    assert v.loc["Arun Jaitley Stadium", "matches"] == 2 and v.loc["Arun Jaitley Stadium", "avg_first_innings"] == 160

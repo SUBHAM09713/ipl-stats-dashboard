@@ -8,6 +8,13 @@ Super overs (innings 3+) are left out of everything."""
 import numpy as np
 import pandas as pd
 
+# grounds that were renamed, or appear under two names, in the source data
+VENUE_ALIASES = {
+    "Feroz Shah Kotla": "Arun Jaitley Stadium",
+    "Sardar Patel Stadium": "Narendra Modi Stadium",
+    "Punjab Cricket Association IS Bindra Stadium": "Punjab Cricket Association Stadium",
+    "M.Chinnaswamy Stadium": "M Chinnaswamy Stadium",
+}
 NOT_BOWLER_WICKETS = {"run out", "retired hurt", "retired out", "obstructing the field"}
 
 
@@ -86,7 +93,8 @@ def venues(b, m, min_matches=20):
     first = regular(b)[pd.to_numeric(regular(b)["innings"]) == 1]
     tot = first.groupby("match_id")["total_runs"].sum().rename("first_innings_total")
     d = m.set_index("match_id").join(tot, how="inner")
-    d["venue_short"] = d["venue"].str.split(",").str[0].str.replace(r"\s*\(.*\)", "", regex=True).str.strip()
+    d["venue_short"] = (d["venue"].str.split(",").str[0].str.replace(r"\s*\(.*\)", "", regex=True)
+                        .str.strip().replace(VENUE_ALIASES))
     g = d.groupby("venue_short")
     out = pd.DataFrame({"matches": g.size(), "avg_first_innings": g["first_innings_total"].mean().round(1)})
     return out[out["matches"] >= min_matches].sort_values("avg_first_innings", ascending=False)
