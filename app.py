@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from src.load import load_processed
-from src.stats import batting, bowling, season_trends, toss_and_chasing, venues
+from src.stats import batting, bowling, legal, regular, season_trends, toss_and_chasing, venues
 
 st.set_page_config(page_title="IPL stats", page_icon="🏏", layout="wide")
 
@@ -29,7 +29,8 @@ tab1, tab2, tab3, tab4 = st.tabs(["Scoring trends", "Batters", "Bowlers", "Toss 
 with tab1:
     t = season_trends(bs)
     c1, c2, c3 = st.columns(3)
-    c1.metric("Runs per over", f"{6 * bs['total_runs'].sum() / ((bs['wides'] == 0) & (bs['noballs'] == 0)).sum():.2f}")
+    rb = regular(bs)
+    c1.metric("Runs per over", f"{6 * rb['total_runs'].sum() / legal(rb).sum():.2f}")
     c2.metric("Average innings total", f"{t['avg_innings_total'].mean():.0f}")
     c3.metric("200+ totals", int(t["totals_200_plus"].sum()))
     st.line_chart(t[["run_rate_powerplay", "run_rate_middle", "run_rate_death", "run_rate"]])

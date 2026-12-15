@@ -7,6 +7,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
 from src.load import load_processed
 from src.stats import batting, bowling, season_trends, toss_and_chasing, venues
@@ -43,7 +44,8 @@ def main():
     ax[0].legend(frameon=False, fontsize=8)
     ax[1].bar(s, trends["totals_200_plus"], color="#b2182b")
     ax[1].set(xlabel="season", ylabel="innings", title="Innings totals of 200 or more")
-    for a in ax: a.grid(alpha=.3)
+    for a in ax:
+        a.grid(alpha=.3); a.xaxis.set_major_locator(MaxNLocator(integer=True))
     fig.tight_layout(); fig.savefig(assets / "scoring_trends.png"); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(8, 3.4), dpi=120)
@@ -52,6 +54,7 @@ def main():
     ax.plot(toss.index, toss["toss_winner_won_pct"], "o-", ms=3, label="matches won by the toss winner")
     ax.axhline(50, color="k", lw=.8, ls="--")
     ax.set(xlabel="season", ylabel="%", title="Toss and chasing"); ax.legend(frameon=False, fontsize=8)
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax.grid(alpha=.3); fig.tight_layout(); fig.savefig(assets / "toss_and_chasing.png"); plt.close(fig)
 
     top = bat.head(15).iloc[::-1]
